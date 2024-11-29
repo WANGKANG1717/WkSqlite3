@@ -1,16 +1,27 @@
-from test.WkSqlite3.WkSqlite3 import WkSqlite3
+from WkSqlite3 import WkSqlite3
 import time
 
 DB = "test.db"
 TABLE = "test_table"
+TABLE2 = "test_table2"
 if __name__ == "__main__":
     db = WkSqlite3(DB)
-    db.set_table(TABLE)
+    # db.set_table(TABLE).create_table({"id": "INTEGER PRIMARY KEY AUTOINCREMENT", "name": "TEXT", "age": "INTEGER"}, delete_if_exists=False)
+    # db.set_table(TABLE2).create_table({"id": "INTEGER PRIMARY KEY AUTOINCREMENT", "name": "TEXT", "age": "INTEGER", "sex": "INTEGER"}, delete_if_exists=True)
+    print(db.set_table(TABLE).select(id=1))
+    print(db.set_table(TABLE).select_one(id=1))
+    print(db.set_table(TABLE2).select(id=1))
+    print(db.set_table(TABLE2).select_one(id=10))
+    # print(db.set_table(TABLE2).select_all())
+    # print(db.select_all())
+    # print(db.set_table(TABLE).select_all())
+    # print(db.select_all())
     # res = db.set_table(TABLE).get_column_names()
     # print(res)
     # exit()
     # db.set_table("users")
-    # db.create_table({"id": "INTEGER PRIMARY KEY AUTOINCREMENT", "name": "TEXT", "age": "INTEGER"}, delete_if_exists=False)
+    # for i in range(10):
+    #     db.insert_row({"id": i * 10, "name": str(i), "age": str(i)})
     # db.execute(" CREATE TABLE IF NOT EXISTS users (`id` INTEGER PRIMARY KEY AUTOINCREMENT, `name` TEXT, `age` INTEGER)")
     # db.set_table(TABLE).delete_table()
     # db.set_table(TABLE).create_table({"id": "INTEGER PRIMARY KEY AUTOINCREMENT", "key": "TEXT", "sno": "TEXT"}, delete_if_exists=True)
@@ -90,9 +101,9 @@ if __name__ == "__main__":
     #     print(db.insert_row({"key": i}))
     # db.delete_row(id=1)
     # db.delete_rows([{"id": 2}, {"id": 3}])
-    data = []
-    for i in range(0, 30):
-        data.append({"key": str(i), "sno": str(i), "role": str(i)})
+    # data = []
+    # for i in range(0, 30):
+    #     data.append({"key": str(i), "sno": str(i), "role": str(i)})
     # print(db.insert_rows(data))
     # print(db.delete_many(data))
 
@@ -184,6 +195,6 @@ if __name__ == "__main__":
         "sno": "TEXT",
         "role": "TEXT",
     }
-    db.set_table("test").create_table(data1, True)
+    # db.set_table("test").create_table(data1, True)
     # db.set_table("test").insert_row({"key": "123", "sno": "456", "role": "789"})
     # db.set_table("test").delete_table()
