@@ -513,6 +513,7 @@ class WkSqlite3:
             self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, success=False, error_msg=str(e))
             return -1
 
+    @before_execute
     def execute_many(self, sql, values_list):
         """
         批量执行SQL语句
