@@ -20,6 +20,7 @@ from WkLog import WkLog
 
 _log = WkLog()
 
+
 class WkSqlite3:
     def __init__(
         self,
@@ -33,6 +34,9 @@ class WkSqlite3:
         self.table: str = None
         self.time_interval = time_interval
         self.last_connect_time = None  # 上次连接时间
+        self.column_names = None  # 列名
+        self.__old_table_name = None  # 旧表名
+
         self.conn: sqlite3.Connection = self.connect_db()
         self.close_flag: bool = False
 
@@ -132,6 +136,31 @@ class WkSqlite3:
             if len(args) > 1 or not isinstance(args[0], dict):
                 raise Exception("args's length must be 1 and the type must be dict!")
 
+    def __package_data(self, data_list: list | tuple | None):
+        """用来封装数据: 把数据封装为json数据"""
+
+        def tuple2json(self, data) -> dict:
+            tmp_ = {}
+            for idx, value in enumerate(data):
+                tmp_[self.column_names[idx]] = value
+            return tmp_
+
+        json_data = []
+        try:
+            if type(data_list) == list:
+                for data in data_list:
+                    json_data.append(tuple2json(self, data))
+                return json_data
+            elif type(data_list) == tuple:
+                return tuple2json(self, data_list)
+            elif data_list is None:
+                return None
+            else:
+                raise TypeError("data_list类型错误，应为列表或元组")
+        except Exception as e:
+            _log.error(f"封装数据失败 -> {str(e)}")
+            return None
+
     def __print_info(self, func_name, sql=None, values=None, success=True, error_msg=None, cursor: sqlite3.Cursor = None):
         if success:
             _log.debug(f"Success: {func_name} -> {sql} -> {values} -> Rows affected: {cursor.rowcount}")
@@ -139,7 +168,10 @@ class WkSqlite3:
             _log.error(f"Failure: {func_name} -> {sql} -> {values} -> {error_msg}")
 
     def set_table(self, table):
+        self.__old_table_name = self.table
         self.table = table
+        if self.__old_table_name != self.table:
+            self.column_names = self.get_column_names()
         return self
 
     @contextmanager
@@ -375,8 +407,7 @@ class WkSqlite3:
                 cursor.execute(sql)
                 data = cursor.fetchall()
                 self.__print_info(sys._getframe().f_code.co_name, sql=sql, cursor=cursor)
-                print(cursor.description)
-                return data
+                return self.__package_data(data)
         except sqlite3.Error as e:
             print(traceback.format_exc())
             self.__print_info(sys._getframe().f_code.co_name, sql=sql, success=False, error_msg=str(e))
@@ -403,7 +434,7 @@ class WkSqlite3:
                 cursor.execute(sql, values)
                 data = cursor.fetchall()
                 self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, cursor=cursor)
-                return data
+                return self.__package_data(data)
         except sqlite3.Error as e:
             self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, success=False, error_msg=str(e))
             return None
@@ -428,7 +459,7 @@ class WkSqlite3:
                 cursor.execute(sql, values)
                 data = cursor.fetchone()
                 self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, cursor=cursor)
-                return data
+                return self.__package_data(data)
         except sqlite3.Error as e:
             self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, success=False, error_msg=str(e))
             return None
