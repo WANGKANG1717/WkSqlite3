@@ -40,8 +40,8 @@ class WkSqlite3:
         self._log = WkLog()
         self.lock = Lock()
 
-        atexit.register(self.close)
         self.conn: sqlite3.Connection = self.connect_db()
+        atexit.register(self.close)
 
         if not self.check_same_thread:
             self.new_thread(self.keep_connect, self.time_interval)
