@@ -154,20 +154,20 @@ class WkSqlite3:
             if len(args) > 1 or not isinstance(args[0], dict):
                 raise Exception("args's length must be 1 and the type must be dict!")
 
-    def __package_data(self, data_list: list | tuple | None):
+    def __package_data(self, data: list | tuple | None):
         """用来封装数据: 把数据封装为json数据"""
         json_data = []
         try:
-            if type(data_list) == list:
-                for data in data_list:
-                    json_data.append(dict(zip(self.column_names, data_list)))
+            if type(data) == list:
+                for d in data:
+                    json_data.append(dict(zip(self.column_names, d)))
                 return json_data
-            elif type(data_list) == tuple:
-                return dict(zip(self.column_names, data_list))
-            elif data_list is None:
+            elif type(data) == tuple:
+                return dict(zip(self.column_names, data))
+            elif data is None:
                 return None
             else:
-                raise TypeError("data_list类型错误，应为列表或元组")
+                raise TypeError("data类型错误，应为列表或元组")
         except Exception as e:
             self._log.error(f"封装数据失败 -> {str(e)}")
             return None
@@ -470,6 +470,7 @@ class WkSqlite3:
                 cursor.execute(sql, values)
                 data = cursor.fetchone()
                 self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, cursor=cursor)
+                print(cursor.description)
                 return self.__package_data(data)
         except sqlite3.Error as e:
             self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, success=False, error_msg=str(e))
