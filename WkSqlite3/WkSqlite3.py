@@ -156,21 +156,14 @@ class WkSqlite3:
 
     def __package_data(self, data_list: list | tuple | None):
         """用来封装数据: 把数据封装为json数据"""
-
-        def tuple2json(self, data) -> dict:
-            tmp_ = {}
-            for idx, value in enumerate(data):
-                tmp_[self.column_names[idx]] = value
-            return tmp_
-
         json_data = []
         try:
             if type(data_list) == list:
                 for data in data_list:
-                    json_data.append(tuple2json(self, data))
+                    json_data.append(dict(zip(self.column_names, data_list)))
                 return json_data
             elif type(data_list) == tuple:
-                return tuple2json(self, data_list)
+                return dict(zip(self.column_names, data_list))
             elif data_list is None:
                 return None
             else:
