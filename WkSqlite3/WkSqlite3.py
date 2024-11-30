@@ -193,7 +193,6 @@ class WkSqlite3:
         finally:
             cursor.close()
 
-    @before_execute
     def create_table(self, obj: dict, delete_if_exists=False):
         """
         创建表
@@ -201,11 +200,14 @@ class WkSqlite3:
         :param delete_if_exists: 是否删除原有表
         :return: True/False
         """
-        self.__get_set_params(obj)
-        col_params = ", ".join([f"`{column_name}` {column_type}" for column_name, column_type in obj.items()])
         if delete_if_exists:
             self.delete_table()
+        self.__create_table(obj)
 
+    @before_execute
+    def __create_table(self, obj: dict):
+        self.__get_set_params(obj)
+        col_params = ", ".join([f"`{column_name}` {column_type}" for column_name, column_type in obj.items()])
         sql = f"CREATE TABLE IF NOT EXISTS {self.table} ({col_params})"
         try:
             with self.get_cursor() as cursor:
@@ -216,6 +218,7 @@ class WkSqlite3:
             self.__print_info(sys._getframe().f_code.co_name, sql=sql, success=False, error_msg=str(e))
             return False
 
+    @before_execute
     def delete_table(self):
         """
         删除表
