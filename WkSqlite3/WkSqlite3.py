@@ -214,7 +214,7 @@ class WkSqlite3:
                 cursor.execute(sql)
                 self.__print_info(sys._getframe().f_code.co_name, sql=sql, cursor=cursor)
                 return True
-        except sqlite3.Error as e:
+        except Exception as e:
             self.__print_info(sys._getframe().f_code.co_name, sql=sql, success=False, error_msg=str(e))
             return False
 
@@ -230,7 +230,7 @@ class WkSqlite3:
                 cursor.execute(sql)
                 self.__print_info(sys._getframe().f_code.co_name, sql=sql, cursor=cursor)
                 return True
-        except sqlite3.Error as e:
+        except Exception as e:
             self.__print_info(sys._getframe().f_code.co_name, sql=sql, success=False, error_msg=str(e))
             return False
 
@@ -242,7 +242,7 @@ class WkSqlite3:
                 column_names = [column[1] for column in cursor.fetchall()]
                 self.__print_info(sys._getframe().f_code.co_name, sql=sql, cursor=cursor)
                 return column_names
-        except sqlite3.Error as e:
+        except Exception as e:
             self.__print_info(sys._getframe().f_code.co_name, sql=sql, success=False, error_msg=str(e))
             return []
 
@@ -266,7 +266,7 @@ class WkSqlite3:
                 flag = cursor.fetchone() != None
                 self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, cursor=cursor)
                 return flag
-        except sqlite3.Error as e:
+        except Exception as e:
             self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, success=False, error_msg=str(e))
             return False
 
@@ -292,7 +292,7 @@ class WkSqlite3:
                 self.conn.commit()
                 self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, cursor=cursor)
                 return cursor.rowcount, cursor.lastrowid  # 获取插入数据的自增ID,如果没有自增ID，则返回0
-        except sqlite3.Error as e:
+        except Exception as e:
             self.conn.rollback()
             self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, success=False, error_msg=str(e))
             return -1
@@ -360,7 +360,7 @@ class WkSqlite3:
                 self.conn.commit()
                 self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, cursor=cursor)
                 return cursor.rowcount
-        except sqlite3.Error as e:
+        except Exception as e:
             self.conn.rollback()
             self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, success=False, error_msg=str(e))
             return -1
@@ -401,7 +401,7 @@ class WkSqlite3:
                 self.conn.commit()
                 self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, cursor=cursor)
                 return cursor.rowcount
-        except sqlite3.Error as e:
+        except Exception as e:
             self.conn.rollback()
             self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, success=False, error_msg=str(e))
             return -1
@@ -419,7 +419,7 @@ class WkSqlite3:
                 data = cursor.fetchall()
                 self.__print_info(sys._getframe().f_code.co_name, sql=sql, cursor=cursor)
                 return self.__package_data(data, cursor)
-        except sqlite3.Error as e:
+        except Exception as e:
             print(traceback.format_exc())
             self.__print_info(sys._getframe().f_code.co_name, sql=sql, success=False, error_msg=str(e))
             return None
@@ -446,7 +446,7 @@ class WkSqlite3:
                 data = cursor.fetchall()
                 self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, cursor=cursor)
                 return self.__package_data(data, cursor)
-        except sqlite3.Error as e:
+        except Exception as e:
             self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, success=False, error_msg=str(e))
             return None
 
@@ -471,7 +471,7 @@ class WkSqlite3:
                 data = cursor.fetchone()
                 self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, cursor=cursor)
                 return self.__package_data(data, cursor)
-        except sqlite3.Error as e:
+        except Exception as e:
             self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, success=False, error_msg=str(e))
             return None
 
@@ -493,7 +493,7 @@ class WkSqlite3:
                 self.conn.commit()
                 self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, cursor=cursor)
                 return cursor.rowcount
-        except sqlite3.Error as e:
+        except Exception as e:
             self.conn.rollback()
             self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, success=False, error_msg=str(e))
             return -1
@@ -542,7 +542,7 @@ class WkSqlite3:
                 self.conn.commit()
                 self.__print_info(cursor, sys._getframe().f_code.co_name, sql=sql, values=values_list)
                 return cursor.rowcount
-        except sqlite3.Error as e:
+        except Exception as e:
             self.conn.rollback()
             self.__print_info(cursor, sys._getframe().f_code.co_name, sql=sql, values=values_list, success=False, error_msg=str(e))
             return -1
