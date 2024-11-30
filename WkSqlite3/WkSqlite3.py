@@ -13,7 +13,7 @@ from contextlib import contextmanager
 import sqlite3
 import sys
 import time
-from threading import Lock
+from threading import Lock, Thread
 import traceback
 from WkLog import WkLog
 
@@ -23,7 +23,7 @@ class WkSqlite3:
         self,
         database,
         time_interval=60,  # 默认一分钟进行一次连接检查
-        check_same_thread=False,  # 默认关闭单线程检查，如果开启将报错
+        check_same_thread=False,  # 默认关闭单线程检查
         **kwargs,
     ):
         self.database = database
@@ -42,6 +42,9 @@ class WkSqlite3:
 
         atexit.register(self.close)
         self.conn: sqlite3.Connection = self.connect_db()
+
+        if not self.check_same_thread:
+            self.new_thread(self.keep_connect, self.time_interval)
 
     def connect_db(self) -> sqlite3.Connection:
         try:
@@ -79,6 +82,20 @@ class WkSqlite3:
             return result
 
         return wrapper
+
+    def new_thread(self, func, *args):
+        # print(args)
+        t = Thread(target=func, args=args)
+        t.daemon = True
+        t.start()
+
+    def keep_connect(self, time_interval):
+        self._log.debug(f"Keep connect to database every {time_interval} seconds!")
+        while True:
+            time.sleep(time_interval)
+            with self.lock:
+                self._log.debug("Keep connect to database!")
+                self.__test_conn()
 
     def __test_conn(self):
         """
