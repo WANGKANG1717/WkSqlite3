@@ -15,10 +15,7 @@ import sys
 import time
 from threading import Lock
 import traceback
-
 from WkLog import WkLog
-
-_log = WkLog()
 
 
 class WkSqlite3:
@@ -26,39 +23,43 @@ class WkSqlite3:
         self,
         database,
         time_interval=60,  # 默认一分钟进行一次连接检查
+        check_same_thread=False,  # 默认关闭单线程检查，如果开启将报错
         **kwargs,
     ):
         self.database = database
         self.kwargs = kwargs
+        self.check_same_thread = check_same_thread
 
         self.table: str = None
         self.time_interval = time_interval
         self.last_connect_time = None  # 上次连接时间
         self.column_names = None  # 列名
         self.__old_table_name = None  # 旧表名
-
-        self.conn: sqlite3.Connection = self.connect_db()
         self.close_flag: bool = False
 
-        atexit.register(self.close)
+        self._log = WkLog()
         self.lock = Lock()
+
+        atexit.register(self.close)
+        self.conn: sqlite3.Connection = self.connect_db()
 
     def connect_db(self) -> sqlite3.Connection:
         try:
             conn = sqlite3.connect(
                 database=self.database,
+                check_same_thread=self.check_same_thread,
                 **self.kwargs,
             )
-            _log.debug("Successfully connected to database!")
+            self._log.debug("Successfully connected to database!")
             self.last_connect_time = time.time()
             return conn
         except Exception as e:
             msg = f"Failed to connect to database! -> {str(e)}"
-            _log.error(msg)
+            self._log.error(msg)
             raise Exception(msg)
 
     def close(self):
-        _log.debug("Close database connection!")
+        self._log.debug("Close database connection!")
         with self.lock:
             try:
                 if self.close_flag:
@@ -66,7 +67,7 @@ class WkSqlite3:
                 self.conn.close()
                 self.close_flag = True
             except Exception as e:
-                _log.error(f"Failed to close database connection! -> {str(e)}")
+                self._log.error(f"Failed to close database connection! -> {str(e)}")
 
     def before_execute(func):
         def wrapper(self, *args, **kwargs):
@@ -158,14 +159,14 @@ class WkSqlite3:
             else:
                 raise TypeError("data_list类型错误，应为列表或元组")
         except Exception as e:
-            _log.error(f"封装数据失败 -> {str(e)}")
+            self._log.error(f"封装数据失败 -> {str(e)}")
             return None
 
     def __print_info(self, func_name, sql=None, values=None, success=True, error_msg=None, cursor: sqlite3.Cursor = None):
         if success:
-            _log.debug(f"Success: {func_name} -> {sql} -> {values} -> Rows affected: {cursor.rowcount}")
+            self._log.debug(f"Success: {func_name} -> {sql} -> {values} -> Rows affected: {cursor.rowcount}")
         else:
-            _log.error(f"Failure: {func_name} -> {sql} -> {values} -> {error_msg}")
+            self._log.error(f"Failure: {func_name} -> {sql} -> {values} -> {error_msg}")
 
     def set_table(self, table):
         self.__old_table_name = self.table
@@ -312,7 +313,7 @@ class WkSqlite3:
         :return: True/False
         """
         if not obj_list:
-            _log.warn("要插入的数据为空!")
+            self._log.warn("要插入的数据为空!")
             return
         values = self.__get_values(obj_list)
         col_params = self.__get_col_params(obj_list[0])
@@ -378,7 +379,7 @@ class WkSqlite3:
         :return: True/False
         """
         if not obj_list:
-            _log.warn("要删除的数据为空!")
+            self._log.warn("要删除的数据为空!")
             return
         values = self.__get_values(obj_list)
         params = self.__get_query_params(obj_list[0])
