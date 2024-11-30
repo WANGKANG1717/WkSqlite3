@@ -7,6 +7,23 @@
 # @Brief    : WkSqlite3封装类
 # Copyright 2024 WANGKANG, All Rights Reserved.
 
+""" 
+项目地址：https://gitee.com/purify_wang/wk-sqlite3.git
+"""
+
+""" 
+使用示例
+db = WkSqlite3("test.db")
+TABLE = "test1"
+db.set_table(TABLE).create_table(
+    {
+        "id": "INTEGER PRIMARY KEY AUTOINCREMENT",
+        "name": "TEXT",
+        "age": "INTEGER",
+        "sex": "INTEGER",
+    }
+)
+"""
 
 import atexit
 from contextlib import contextmanager
