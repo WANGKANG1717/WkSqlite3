@@ -516,7 +516,7 @@ class WkSqlite3:
             return -1
 
     @before_execute
-    def execute(self, sql, values=None):
+    def execute(self, sql:str, values=None):
         """
         执行SQL语句
         :param sql: SQL语句
@@ -535,11 +535,19 @@ class WkSqlite3:
                 else:
                     cursor.execute(sql, values)
                 self.conn.commit()
-                self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, cursor=cursor)
-                return cursor.rowcount
+                if "select" in sql.lower():
+                    data = cursor.fetchall()
+                    self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, cursor=cursor)
+                    return self.__package_data(data, cursor)
+                else:
+                    self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, cursor=cursor)
+                    return cursor.rowcount
         except Exception as e:
-            self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, success=False, error_msg=str(e))
-            return -1
+            if "select" in sql.lower():
+                return None
+            else:
+                self.__print_info(sys._getframe().f_code.co_name, sql=sql, values=values, success=False, error_msg=str(e))
+                return -1
 
     @before_execute
     def execute_many(self, sql, values_list):
