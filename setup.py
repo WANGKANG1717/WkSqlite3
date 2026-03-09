@@ -8,7 +8,7 @@
 # Copyright 2024 WANGKANG, All Rights Reserved.
 
 # 更新软件包：pip install --upgrade setuptools wheel
-# 安装twine: pipenv install twine --dev
+# 安装twine: pip install twine
 # 运行命令: python setup.py upload
 
 import os
